@@ -13,4 +13,4 @@ whitenoise>=6.7
 sentry-sdk>=2.0
 pytest>=8
 pytest-django>=4.9
-freezegun>=1.5
+freezegun>=1.5.5
