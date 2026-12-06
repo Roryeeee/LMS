@@ -1,0 +1,42 @@
+.wrap { width: 100%; max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
+.band { padding: clamp(56px, 8vw, 104px) 0; position: relative; }
+.band--tight { padding-top: 32px; }
+.split { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(32px, 6vw, 96px); align-items: start; }
+.split--even { grid-template-columns: 1fr 1fr; }
+.center { text-align: center; margin-left: auto; margin-right: auto; }
+.center p { margin-left: auto; margin-right: auto; }
+
+/* Header */
+.site-header { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.site-header .wrap { display: flex; justify-content: space-between; align-items: center; height: 72px; }
+.wordmark { white-space: nowrap; font: 400 clamp(1.05rem, 3.6vw, 1.35rem)/1 var(--serif); letter-spacing: -.03em; color: var(--ink); text-decoration: none; }
+.header-actions { display: flex; justify-content: flex-end; align-items: center; gap: 16px; }
+
+/* Hero */
+.hero { padding: clamp(40px, 7vw, 96px) 0 0; }
+.hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; min-height: 440px; }
+.hero h1 { margin: 18px 0 22px; }
+.hero p { font-size: 1.02rem; color: var(--ink-2); }
+.hero-art { position: relative; height: 440px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+
+/* Footer */
+.site-footer { padding: 72px 0 28px; border-top: 1px solid var(--rule); margin-top: 0; }
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 32px; }
+.footer-grid p { font-size: .86rem; max-width: 36ch; }
+.footer-grid ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; font-size: .86rem; }
+.footer-grid a { text-decoration: none; color: var(--ink); }
+.footer-base { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 72px;
+  font: 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.footer-base button { background: none; border: 0; cursor: pointer; font: inherit; letter-spacing: inherit; color: inherit; }
+
+@media (max-width: 880px) {
+  .split, .split--even, .hero-grid { grid-template-columns: 1fr; }
+  .hero-art { height: 320px; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 720px) {
+  .header-actions .hide-sm { display: none; }
+  .footer-base { flex-direction: column; align-items: flex-start; }
+}

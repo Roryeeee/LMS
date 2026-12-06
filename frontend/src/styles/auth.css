@@ -1,0 +1,28 @@
+.splash { min-height: 100vh; display: grid; place-items: center; }
+.splash .wordmark { font-size: 1.6rem; opacity: .5; animation: pulse 1.4s ease-in-out infinite; }
+
+.auth { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); min-height: 100vh; }
+.auth-aside { padding: clamp(28px, 4vw, 56px); display: flex; flex-direction: column; justify-content: space-between; gap: 32px; }
+.auth-aside .wordmark { color: var(--ink); }
+.auth-aside h2 { margin-top: 14px; max-width: 14ch; }
+.auth-aside p { font-size: .9rem; margin-top: 12px; max-width: 34ch; }
+.auth-aside .token-slot { display: grid; place-items: center; padding: 8px 0; }
+.auth-aside .meta { font: 10.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.auth-main { padding: clamp(28px, 5vw, 72px); display: flex; flex-direction: column; justify-content: center; }
+.auth-card { width: 100%; max-width: 440px; margin: 0 auto; }
+.auth-card h1 { font-size: clamp(2.2rem, 4.4vw, 3.2rem); margin: 14px 0 10px; letter-spacing: -.03em; }
+.auth-card .lede { margin-bottom: 30px; }
+.auth-top { display: flex; justify-content: space-between; align-items: center; max-width: 440px; width: 100%; margin: 0 auto 40px; }
+.auth-links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 18px; margin-top: 28px; font-size: .85rem; }
+.auth-links a { color: var(--ink); }
+.form-error { border-left: 2px solid var(--bad); padding: 6px 0 6px 12px; color: var(--bad); font-size: .86rem; margin: 0; max-width: none; }
+.form-note { border-left: 2px solid var(--ok); padding: 6px 0 6px 12px; color: var(--ink); font-size: .9rem; margin: 0; max-width: none; }
+.pw-meter { display: flex; gap: 4px; margin-top: 4px; }
+.pw-meter span { height: 2px; flex: 1; background: var(--rule); transition: background .3s; }
+.pw-meter span.on { background: var(--accent); }
+@media (max-width: 880px) {
+  .auth { grid-template-columns: 1fr; }
+  .auth-aside { min-height: 0; gap: 12px; }
+  .auth-aside .token-slot, .auth-aside .meta { display: none; }
+  .auth-aside h2 { max-width: none; }
+}

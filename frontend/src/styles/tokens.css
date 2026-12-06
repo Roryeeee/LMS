@@ -1,0 +1,33 @@
+:root {
+  --bg: #ebeae5; --surface: #f3f2ee; --ink: #161616; --ink-2: #4a4946; --muted: #66655f; --rule: #cfcdc6;
+  --accent: #2f2fc4; --on-ink: #f3f2ee;
+  --ok: #35693f; --warn: #8a5f12; --bad: #a3392b;
+  --dark-bg: #222222; --rust-bg: #5a2c17;
+  --serif: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
+  --sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --wrap: 1180px; --gutter: clamp(20px, 4vw, 48px);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #141414; --surface: #1c1c1b; --ink: #ebeae5; --ink-2: #b4b2ab; --muted: #85837d; --rule: #2f2f2d;
+    --accent: #9a9aff; --on-ink: #141414; --ok: #7fb58c; --warn: #d6a54e; --bad: #e07c6d;
+    --dark-bg: #0c0c0c; --rust-bg: #43200f; color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --bg: #141414; --surface: #1c1c1b; --ink: #ebeae5; --ink-2: #b4b2ab; --muted: #85837d; --rule: #2f2f2d;
+  --accent: #9a9aff; --on-ink: #141414; --ok: #7fb58c; --warn: #d6a54e; --bad: #e07c6d;
+  --dark-bg: #0c0c0c; --rust-bg: #43200f; color-scheme: dark;
+}
+/* Bands re-scope the palette so every component inside adapts automatically. */
+.band--dark, .band--rust {
+  --ink: #ecebe6; --ink-2: #b9b7b0; --muted: #8d8b85; --rule: rgba(236, 235, 230, .16);
+  --surface: rgba(236, 235, 230, .05); --accent: #a9a9ff; --on-ink: #1b1b1b;
+  --ok: #8fc49c; --warn: #e2b664; --bad: #f08c7c;
+  color: var(--ink);
+}
+.band--dark { background: var(--dark-bg); }
+.band--rust { background: var(--rust-bg); --ink-2: #d9c8b6; --muted: #c4ae9a; --rule: rgba(239, 230, 218, .2); --accent: #f3d9b8; }
