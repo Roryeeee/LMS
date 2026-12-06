@@ -1,0 +1,6 @@
+{% extends "emails/base.html" %}
+{% block content %}
+<h1 style="margin:0 0 16px 0;font-family:Georgia,'Times New Roman',serif;font-size:22px;color:#3b2a18;">Your loan was renewed</h1>
+<p style="margin:0 0 14px 0;">Hello {{ first_name }}, “{{ title }}” is now due on {{ due_date|date:"j M Y, H:i" }} UTC.</p>
+<p style="margin:0 0 14px 0;">{% if renewals_left %}You can renew it {{ renewals_left }} more time{{ renewals_left|pluralize }}.{% else %}This was the last renewal allowed for this loan.{% endif %}</p>
+{% endblock %}

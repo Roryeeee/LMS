@@ -2,15 +2,18 @@ from rest_framework.permissions import BasePermission
 
 
 def _roles(request):
-    auth = request.auth if isinstance(request.auth, dict) else {}
-    return auth.get("realm_access", {}).get("roles", [])
+    """The database is the source of truth, so a role change applies immediately."""
+    user = request.user
+    if user and user.is_authenticated and hasattr(user, "profile"):
+        return [user.profile.role]
+    return []
 
 
 class IsLibrarian(BasePermission):
     def has_permission(self, request, view):
-        return bool(request.user and request.user.is_authenticated and "librarian" in _roles(request))
+        return "librarian" in _roles(request)
 
 
 class IsMember(BasePermission):
     def has_permission(self, request, view):
-        return bool(request.user and request.user.is_authenticated and "member" in _roles(request))
+        return "member" in _roles(request)

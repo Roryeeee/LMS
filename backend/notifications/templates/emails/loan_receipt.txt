@@ -1,0 +1,17 @@
+{% autoescape off %}
+You borrowed a book
+===
+
+Hello {{ first_name }}, here is your loan receipt.
+
+Book: {{ title }}
+Copy: {{ barcode }}
+Branch: {{ branch }}
+Borrowed: {{ borrowed_at|date:"j M Y, H:i" }} UTC
+Due back: {{ due_date|date:"j M Y, H:i" }} UTC
+
+Please return or renew it before the due date to avoid fines.
+
+-- 
+{{ library_name }}
+{% endautoescape %}

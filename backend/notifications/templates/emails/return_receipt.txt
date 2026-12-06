@@ -1,0 +1,11 @@
+{% autoescape off %}
+Thanks for returning your book
+===
+
+Hello {{ first_name }}, we have received “{{ title }}” back on {{ returned_at|date:"j M Y, H:i" }} UTC.
+
+{% if fine > 0 %}This loan carries a fine of {{ fine }}. Your outstanding balance is now {{ outstanding }}. You can settle it at the desk.{% else %}There is no fine on this loan.{% endif %}
+
+-- 
+{{ library_name }}
+{% endautoescape %}

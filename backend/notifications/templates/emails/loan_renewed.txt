@@ -1,0 +1,11 @@
+{% autoescape off %}
+Your loan was renewed
+===
+
+Hello {{ first_name }}, “{{ title }}” is now due on {{ due_date|date:"j M Y, H:i" }} UTC.
+
+{% if renewals_left %}You can renew it {{ renewals_left }} more time{{ renewals_left|pluralize }}.{% else %}This was the last renewal allowed for this loan.{% endif %}
+
+-- 
+{{ library_name }}
+{% endautoescape %}

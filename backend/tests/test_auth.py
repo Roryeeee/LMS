@@ -1,14 +1,9 @@
 import pytest
 from rest_framework.test import APIClient
-from accounts.authentication import KeycloakJWTAuthentication
+
+from accounts import tokens
 
 pytestmark = pytest.mark.django_db
-
-
-def test_librarian_claims_set_role(settings):
-    p = KeycloakJWTAuthentication.get_or_create_profile(
-        {"sub": "abc", "preferred_username": "bob", "realm_access": {"roles": ["librarian"]}})
-    assert p.role == "librarian"
 
 
 def test_staff_endpoints_reject_anonymous():
@@ -26,15 +21,37 @@ def test_public_stats(copy):
     assert r.data["titles"] == 1 and r.data["available"] == 1 and r.data["loan_period_days"] == 14
 
 
-def test_profile_relinks_when_keycloak_id_changes():
-    """Keycloak rebuilt: same person, new `sub`. Keep their profile and loans instead of crashing."""
-    from django.contrib.auth import get_user_model
-    from accounts.models import Profile
-    user = get_user_model().objects.create(username="ann@x.com", email="ann@x.com")
-    old = Profile.objects.create(user=user, keycloak_id="old-id", role="member", max_active_loans=9)
-    claims = {"sub": "new-id", "preferred_username": "ann@x.com", "email": "ann@x.com",
-              "realm_access": {"roles": ["librarian"]}}
-    p = KeycloakJWTAuthentication.get_or_create_profile(claims)
-    assert p.pk == old.pk and Profile.objects.count() == 1
-    p.refresh_from_db()
-    assert p.keycloak_id == "new-id" and p.role == "librarian" and p.max_active_loans == 9
+def _bearer(token):
+    c = APIClient()
+    c.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
+    return c
+
+
+def test_access_token_authenticates_and_role_comes_from_database(staff):
+    token, _ = tokens.issue_access(staff.user)
+    r = _bearer(token).get("/api/me/")
+    assert r.status_code == 200 and r.data["roles"] == ["librarian"]
+    staff.role = "member"
+    staff.save()  # demoted: the same token stops working for staff endpoints at once
+    assert _bearer(token).get("/api/me/").data["roles"] == ["member"]
+    assert _bearer(token).get("/api/staff/members/").status_code == 403
+
+
+def test_bad_expired_and_foreign_tokens_are_rejected(member, settings):
+    import jwt
+    assert _bearer("garbage").get("/api/me/").status_code == 401
+    settings.ACCESS_TOKEN_MINUTES = -1
+    expired, _ = tokens.issue_access(member.user)
+    assert _bearer(expired).get("/api/me/").status_code == 401
+    forged = jwt.encode({"sub": str(member.user.pk), "type": "access", "exp": 9999999999}, "other-key", algorithm="HS256")
+    assert _bearer(forged).get("/api/me/").status_code == 401
+    refresh_like = jwt.encode({"sub": str(member.user.pk), "type": "refresh", "exp": 9999999999},
+                              settings.JWT_SIGNING_KEY, algorithm="HS256")
+    assert _bearer(refresh_like).get("/api/me/").status_code == 401
+
+
+def test_inactive_user_is_rejected(member):
+    token, _ = tokens.issue_access(member.user)
+    member.user.is_active = False
+    member.user.save()
+    assert _bearer(token).get("/api/me/").status_code == 401

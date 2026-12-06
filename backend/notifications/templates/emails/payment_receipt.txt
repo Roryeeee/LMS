@@ -1,0 +1,14 @@
+{% autoescape off %}
+{% if waiver %}Fine waived{% else %}Payment received{% endif %}
+===
+
+Hello {{ first_name }}, {% if waiver %}a librarian waived {{ amount }} of your fines.{% else %}we received your payment of {{ amount }}.{% endif %}
+
+Amount: {{ amount }}
+Date: {{ when|date:"j M Y, H:i" }} UTC
+{% if reason %}Reason: {{ reason }}{% endif %}
+Balance now: {{ balance }}
+
+-- 
+{{ library_name }}
+{% endautoescape %}

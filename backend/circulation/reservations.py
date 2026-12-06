@@ -33,14 +33,10 @@ class NoCopyAvailable(ReservationConflict):
 
 
 def _notify(task_name, *args):
-    """Queue an email after the transaction commits. A broker outage must never undo a decision."""
-    def send():
-        try:
-            from notifications import tasks
-            getattr(tasks, task_name).delay(*args)
-        except Exception:  # noqa: BLE001
-            log.exception("Could not queue %s", task_name)
-    transaction.on_commit(send)
+    """Send an email after the transaction commits. An email failure must never undo a decision."""
+    from notifications import tasks
+    from notifications.email import notify
+    notify(getattr(tasks, task_name), *args)
 
 
 def request(member, book_id):
@@ -123,7 +119,7 @@ def _close(res_id, new_status, *, actor=None, member_only=None, note="", allowed
 
 def reject(res_id, staff, note=""):
     res = _close(res_id, Reservation.Status.REJECTED, actor=staff, note=note, allowed=(Reservation.Status.PENDING,))
-    transaction.on_commit(lambda: _safe("send_reservation_rejected_email", res.pk))
+    _notify("send_reservation_rejected_email", res.pk)
     return res
 
 
@@ -134,15 +130,8 @@ def cancel(res_id, actor, *, is_staff=False):
 def expire(res_id):
     """Used by the nightly job. Returns True if a hold was released."""
     try:
-        _close(res_id, Reservation.Status.EXPIRED, allowed=(Reservation.Status.APPROVED,))
+        res = _close(res_id, Reservation.Status.EXPIRED, allowed=(Reservation.Status.APPROVED,))
+        _notify("send_reservation_expired_email", res.pk)
         return True
     except ReservationError:
         return False
-
-
-def _safe(task_name, *args):
-    try:
-        from notifications import tasks
-        getattr(tasks, task_name).delay(*args)
-    except Exception:  # noqa: BLE001
-        log.exception("Could not queue %s", task_name)

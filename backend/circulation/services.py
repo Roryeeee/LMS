@@ -24,6 +24,12 @@ class MemberNotEligible(CirculationError):
     pass
 
 
+def _mail(task_name, *args):
+    from notifications import tasks
+    from notifications.email import notify
+    notify(getattr(tasks, task_name), *args)
+
+
 def calc_fine(due_date, until):
     days = max((until - due_date).days, 0)
     return min(Decimal(days) * settings.FINE_PER_DAY, settings.MAX_FINE_PER_LOAN)
@@ -75,6 +81,7 @@ def checkout(barcode, member_id, staff):
     except IntegrityError:
         raise CopyUnavailable("Copy was just checked out by someone else")
     bump_catalog_version()
+    _mail("send_loan_receipt_email", loan.pk)
     return loan
 
 
@@ -98,6 +105,7 @@ def return_copy(barcode, staff, damaged=False):
         copy.status = BookCopy.Status.IN_MAINTENANCE if damaged else BookCopy.Status.AVAILABLE
         copy.save(update_fields=["status"])
     bump_catalog_version()
+    _mail("send_return_receipt_email", loan.pk)
     if not damaged:
         _promote_waitlist(copy.book_id, staff)
     return loan
@@ -154,4 +162,5 @@ def renew(loan_id, member=None):
         loan.renewal_count += 1
         loan.reminder_sent_at = None  # allow a fresh due-soon reminder for the new date
         loan.save(update_fields=["due_date", "renewal_count", "reminder_sent_at"])
+    _mail("send_loan_renewed_email", loan.pk)
     return loan

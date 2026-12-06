@@ -1,0 +1,13 @@
+{% autoescape off %}
+A book is due soon
+===
+
+Hello {{ first_name }}, “{{ title }}” is due on {{ due_date|date:"j M Y, H:i" }} UTC.
+
+Please return or renew it to avoid fines.
+
+View my loans: {{ frontend_url }}/app/loans
+
+-- 
+{{ library_name }}
+{% endautoescape %}

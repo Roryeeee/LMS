@@ -1,0 +1,6 @@
+{% extends "emails/base.html" %}
+{% block content %}
+<h1 style="margin:0 0 16px 0;font-family:Georgia,'Times New Roman',serif;font-size:22px;color:#3b2a18;">About your reservation request</h1>
+<p style="margin:0 0 14px 0;">Hello {{ first_name }}, we could not reserve “{{ title }}” for you this time.</p>
+<p style="margin:0 0 14px 0;">{% if note %}Note from the librarian: {{ note }}{% endif %}</p>
+{% endblock %}

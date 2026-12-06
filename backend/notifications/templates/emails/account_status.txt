@@ -1,0 +1,11 @@
+{% autoescape off %}
+Your membership has been {{ status_word }}
+===
+
+Hello {{ first_name }}, your {{ library_name }} membership has been {{ status_word }}.
+
+{% if suspended %}While suspended you cannot borrow books. Please speak to a librarian at any branch.{% else %}You can borrow books again.{% endif %}
+
+-- 
+{{ library_name }}
+{% endautoescape %}

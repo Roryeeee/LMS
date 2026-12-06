@@ -3,13 +3,11 @@ import json
 
 from django.contrib.postgres.search import SearchQuery, SearchRank
 from django.core.cache import cache
-from django.db.models import Count, Q
-from django_redis import get_redis_connection
+from django.db.models import Count, F, Q
 
-from .models import Book
+from .models import Book, SearchTerm
 
 VERSION_KEY = "catalog:version"
-POPULAR_KEY = "catalog:popular"
 MAX_QUERY_LEN = 100
 POPULAR_MAX_ENTRIES = 500
 
@@ -31,17 +29,21 @@ def cache_key(params):
 
 
 def record_search(q):
-    q = (q or "").strip().lower()
-    if q:
-        conn = get_redis_connection("default")
-        conn.zincrby(POPULAR_KEY, 1, q[:MAX_QUERY_LEN])
-        # Keep only the top entries so anonymous traffic cannot grow the set without bound.
-        conn.zremrangebyrank(POPULAR_KEY, 0, -(POPULAR_MAX_ENTRIES + 1))
+    q = (q or "").strip().lower()[:MAX_QUERY_LEN]
+    if not q:
+        return
+    term, created = SearchTerm.objects.get_or_create(query=q)
+    if not created:
+        SearchTerm.objects.filter(pk=term.pk).update(count=F("count") + 1)
+        return
+    # Keep only the top entries so anonymous traffic cannot grow the table without bound.
+    if SearchTerm.objects.count() > POPULAR_MAX_ENTRIES:
+        keep = SearchTerm.objects.order_by("-count", "-pk").values_list("pk", flat=True)[:POPULAR_MAX_ENTRIES]
+        SearchTerm.objects.exclude(pk__in=list(keep)).delete()
 
 
 def popular_searches(n=10):
-    raw = get_redis_connection("default").zrevrange(POPULAR_KEY, 0, n - 1, withscores=True)
-    return [{"query": k.decode(), "count": int(s)} for k, s in raw]
+    return [{"query": t.query, "count": t.count} for t in SearchTerm.objects.order_by("-count", "query")[:n]]
 
 
 def search_books(q=None, genre=None, author=None, branch=None):

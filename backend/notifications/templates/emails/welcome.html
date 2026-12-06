@@ -1,0 +1,7 @@
+{% extends "emails/base.html" %}
+{% block content %}
+<h1 style="margin:0 0 16px 0;font-family:Georgia,'Times New Roman',serif;font-size:22px;color:#3b2a18;">Welcome, {{ first_name }}</h1>
+<p style="margin:0 0 14px 0;">Your {{ library_name }} membership is active. You can search the catalogue, reserve books and borrow them at any branch.</p>
+<p style="margin:20px 0 22px 0;"><a href="{{ login_url }}" style="background:#8a5a2b;color:#ffffff;text-decoration:none;padding:11px 22px;border-radius:6px;font-weight:bold;display:inline-block;">Sign in</a></p>
+<p style="margin:0 0 14px 0;font-size:12px;color:#8a8a8a;">Button not working? Copy this link into your browser:<br>{{ login_url }}</p>
+{% endblock %}

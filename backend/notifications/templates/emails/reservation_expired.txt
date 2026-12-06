@@ -1,0 +1,13 @@
+{% autoescape off %}
+Your reservation has expired
+===
+
+Hello {{ first_name }}, the hold on “{{ title }}” was not collected in time and has been released.
+
+You are welcome to reserve it again.
+
+Browse the catalogue: {{ frontend_url }}/app/catalogue
+
+-- 
+{{ library_name }}
+{% endautoescape %}

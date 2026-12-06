@@ -1,0 +1,11 @@
+{% autoescape off %}
+Welcome, {{ first_name }}
+===
+
+Your {{ library_name }} membership is active. You can search the catalogue, reserve books and borrow them at any branch.
+
+Sign in: {{ login_url }}
+
+-- 
+{{ library_name }}
+{% endautoescape %}

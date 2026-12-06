@@ -1,0 +1,6 @@
+{% extends "emails/base.html" %}
+{% block content %}
+<h1 style="margin:0 0 16px 0;font-family:Georgia,'Times New Roman',serif;font-size:22px;color:#3b2a18;">Thanks for returning your book</h1>
+<p style="margin:0 0 14px 0;">Hello {{ first_name }}, we have received “{{ title }}” back on {{ returned_at|date:"j M Y, H:i" }} UTC.</p>
+<p style="margin:0 0 14px 0;">{% if fine > 0 %}This loan carries a fine of {{ fine }}. Your outstanding balance is now {{ outstanding }}. You can settle it at the desk.{% else %}There is no fine on this loan.{% endif %}</p>
+{% endblock %}

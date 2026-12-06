@@ -1,0 +1,15 @@
+{% autoescape off %}
+Your reserved book is ready
+===
+
+Hello {{ first_name }}, “{{ title }}” is being held for you.
+
+Branch: {{ branch }}
+Copy: {{ barcode }}
+Collect by: {{ expires|date:"j M Y" }}
+
+After that date the hold is released to the next member.
+
+-- 
+{{ library_name }}
+{% endautoescape %}

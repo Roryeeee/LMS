@@ -19,8 +19,8 @@ def readyz(request):
         checks["database"] = "down"
     try:
         cache.set("readyz", 1, 5)
-        checks["redis"] = "ok" if cache.get("readyz") == 1 else "down"
+        checks["cache"] = "ok" if cache.get("readyz") == 1 else "down"
     except Exception:  # noqa: BLE001
-        checks["redis"] = "down"
+        checks["cache"] = "down"
     ok = all(v == "ok" for v in checks.values())
     return JsonResponse({"status": "ok" if ok else "unavailable", **checks}, status=200 if ok else 503)

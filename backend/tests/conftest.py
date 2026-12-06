@@ -7,7 +7,7 @@ from catalog.models import Author, Book, BookCopy, Branch
 
 def make_profile(name, role="member", **kw):
     u = get_user_model().objects.create(username=name, email=f"{name}@x.com")
-    return Profile.objects.create(user=u, keycloak_id=name, role=role, **kw)
+    return Profile.objects.create(user=u, role=role, **kw)
 
 
 @pytest.fixture
@@ -27,10 +27,11 @@ def copy(db):
     return BookCopy.objects.create(book=b, barcode="C1", branch=Branch.objects.create(name="Main"))
 
 
-def as_user(profile, roles):
+def as_user(profile, roles=None):
+    """Authenticate as this profile. `roles` is accepted for old call sites; the role comes from the profile."""
     from rest_framework.test import APIClient
     c = APIClient()
-    c.force_authenticate(user=profile.user, token={"realm_access": {"roles": roles}})
+    c.force_authenticate(user=profile.user)
     return c
 
 
@@ -38,3 +39,9 @@ def as_user(profile, roles):
 def no_throttle(monkeypatch):
     monkeypatch.setattr("rest_framework.throttling.ScopedRateThrottle.allow_request", lambda self, r, v: True)
     monkeypatch.setattr("rest_framework.throttling.AnonRateThrottle.allow_request", lambda self, r, v: True)
+
+
+@pytest.fixture(autouse=True)
+def _local_cache(settings):
+    """Tests do not need the shared database cache (or Redis)."""
+    settings.CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}

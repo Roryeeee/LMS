@@ -71,8 +71,8 @@ def test_overdue_fine_job_is_idempotent(staff, member, copy):
 
 
 def test_due_reminder_sent_once(staff, member, copy, mailoutbox, settings):
-    settings.CELERY_TASK_ALWAYS_EAGER = True
     loan = services.checkout("C1", member.pk, staff)
+    mailoutbox.clear()  # the borrowing receipt is covered in test_emails
     with freeze_time(loan.due_date - timedelta(hours=40)):
         assert send_due_reminders() == 1
         assert send_due_reminders() == 0
@@ -80,8 +80,8 @@ def test_due_reminder_sent_once(staff, member, copy, mailoutbox, settings):
 
 
 def test_overdue_email_sent_once(staff, member, copy, mailoutbox, settings):
-    settings.CELERY_TASK_ALWAYS_EAGER = True
     loan = services.checkout("C1", member.pk, staff)
+    mailoutbox.clear()
     with freeze_time(loan.due_date + timedelta(days=2, hours=1)):
         mark_overdue_and_assess_fines()
     with freeze_time(loan.due_date + timedelta(days=3, hours=1)):
@@ -91,7 +91,6 @@ def test_overdue_email_sent_once(staff, member, copy, mailoutbox, settings):
 
 def test_return_promotes_oldest_waiting_request(staff, member, copy, mailoutbox, settings):
     from circulation import reservations as rsv
-    settings.CELERY_TASK_ALWAYS_EAGER = True
     first, second = make_profile("first"), make_profile("second")
     services.checkout("C1", member.pk, staff)
     r1, r2 = rsv.request(first, copy.book_id), rsv.request(second, copy.book_id)

@@ -1,5 +1,35 @@
 # Backend: context and history
 
+> **This copy targets Vercel.** Keycloak, Celery, Redis and the worker/beat containers were removed.
+> Where the sections further down still mention them, the section below wins. The original Docker +
+> Keycloak + Celery version is kept in the sibling folder `LMS-docker-keycloak`.
+
+## Vercel edition (current)
+
+| Was | Now |
+|---|---|
+| Keycloak (OIDC) | Django users + our own tokens: a 15-minute HS256 access JWT (signed with `JWT_SIGNING_KEY`, defaults to `DJANGO_SECRET_KEY`) and a rotating opaque refresh token (httpOnly `lms_refresh` cookie, stored hashed in `accounts.RefreshToken`, 14 days). Reusing an old refresh token revokes the user's whole session family. The `/api/auth/*` request and response shapes are unchanged, so the frontend did not change. |
+| Roles from the token | `Profile.role` in the database, so a role change applies immediately. |
+| Temporary staff password | `Profile.must_change_password` (login answers 409 `password_change_required` until `first-password`). |
+| Celery worker | Emails send inline, after the DB commit, through `notifications.email.notify`. A mail failure is logged and never undoes the action. |
+| Celery Beat | One Vercel Cron Job (`vercel.json` → `GET /api/cron/nightly`, daily 00:00 UTC, needs `Authorization: Bearer $CRON_SECRET`). It runs overdue fines, expiring holds and due reminders. |
+| Redis | `DatabaseCache` (table `lms_cache`, created by a migration). Setting `REDIS_URL` switches back to Redis. Popular searches live in `catalog.SearchTerm`. |
+| Local Postgres | `DATABASE_URL` (Neon). Falls back to the `POSTGRES_*` variables. |
+
+### Email (Gmail)
+Templates are in `backend/notifications/templates/emails/` (`<name>.html` + `<name>.txt`, all extending `base.html`); subjects are in `notifications/email.py`, the senders in `notifications/tasks.py`.
+Welcome, staff credentials, password reset, password changed, loan receipt, return receipt, renewal, due reminder, overdue, reservation ready / rejected / expired, payment or waiver receipt, and account suspended / reinstated.
+
+1. In the library's Google account turn on 2-Step Verification, then create an **App Password** (Account → Security → App passwords).
+2. Set `EMAIL_HOST_USER` (the Gmail address), `EMAIL_HOST_PASSWORD` (the 16-character app password) and `DEFAULT_FROM_EMAIL` (`Ichangu Narayan Library <address>`). Host, port and TLS default to `smtp.gmail.com`, 587, on.
+3. Gmail allows roughly 500 messages a day on a normal account, and rewrites the From address to the account's own.
+4. Check it with `python manage.py sendtestemail someone@example.org`.
+
+### Deploying
+Vercel environment variables: `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY`, `DATABASE_URL`, `DJANGO_ALLOWED_HOSTS`, `FRONTEND_URL`, `CORS_ALLOWED_ORIGINS`, `CRON_SECRET`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` (and optionally `JWT_SIGNING_KEY`, `SUPPORT_EMAIL`, `LIBRARY_NAME`).
+Once, from your machine with `DATABASE_URL` exported: `python manage.py migrate` then `python manage.py create_librarian --email you@example.org --first You` (prompts for the password).
+Limits to know about: Vercel Cron on the Hobby plan runs once a day, and a function has a time limit, so a very large nightly batch should move to a paid plan or be split.
+
 The Library Management System's backend: what it is, how it fits together, what has been done, and what to watch out for.
 For the look and feel of the site, see [FRONTEND.md](FRONTEND.md).
 

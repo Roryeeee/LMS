@@ -61,3 +61,9 @@ class BookCopy(models.Model):
 
     def __str__(self):
         return f"{self.book.title} [{self.barcode}]"
+
+
+class SearchTerm(models.Model):
+    """How often each search text was used, for the "popular searches" list."""
+    query = models.CharField(max_length=100, unique=True)
+    count = models.PositiveIntegerField(default=1)

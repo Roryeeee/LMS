@@ -1,0 +1,11 @@
+{% extends "emails/base.html" %}
+{% block content %}
+<h1 style="margin:0 0 16px 0;font-family:Georgia,'Times New Roman',serif;font-size:22px;color:#3b2a18;">Your reserved book is ready</h1>
+<p style="margin:0 0 14px 0;">Hello {{ first_name }}, “{{ title }}” is being held for you.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0 18px 0;width:100%;background:#faf7f0;border:1px solid #eee7da;border-radius:6px;">
+<tr><td style="padding:8px 14px;color:#6b6b6b;width:38%;">Branch</td><td style="padding:8px 14px;font-weight:bold;">{{ branch }}</td></tr>
+<tr><td style="padding:8px 14px;color:#6b6b6b;width:38%;">Copy</td><td style="padding:8px 14px;font-weight:bold;">{{ barcode }}</td></tr>
+<tr><td style="padding:8px 14px;color:#6b6b6b;width:38%;">Collect by</td><td style="padding:8px 14px;font-weight:bold;">{{ expires|date:"j M Y" }}</td></tr>
+</table>
+<p style="margin:0 0 14px 0;">After that date the hold is released to the next member.</p>
+{% endblock %}

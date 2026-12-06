@@ -1,0 +1,13 @@
+{% autoescape off %}
+A book is overdue
+===
+
+Hello {{ first_name }}, “{{ title }}” was due on {{ due_date|date:"j M Y" }} UTC and is now overdue.
+
+A fine has started to build up (currently {{ fine }}). Please return it as soon as you can. Overdue loans cannot be renewed and block new borrowing.
+
+View my loans: {{ frontend_url }}/app/loans
+
+-- 
+{{ library_name }}
+{% endautoescape %}

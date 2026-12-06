@@ -2,10 +2,10 @@
 # Build and start the whole stack, then migrate and check that everything answers.
 #
 #   ./deploy.sh            build, start, migrate, wait until ready
-#   ./deploy.sh --reset    also wipe volumes first (DELETES the database and Keycloak accounts)
+#   ./deploy.sh --reset    also wipe volumes first (DELETES the database)
 #   ./deploy.sh --test     run the backend test suite after migrating
 #
-# Uses docker-compose.yml, which is the development stack (runserver, Vite, start-dev Keycloak).
+# Uses docker-compose.yml, which is the development stack (runserver, Vite, Mailpit).
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -30,7 +30,7 @@ if [ ! -f .env ]; then
 fi
 
 if [ "$RESET" = 1 ]; then
-  read -r -p "This deletes the database and all Keycloak accounts. Type 'reset' to continue: " ans
+  read -r -p "This deletes the database and all accounts. Type 'reset' to continue: " ans
   [ "$ans" = "reset" ] || { echo "Cancelled."; exit 1; }
   say "Removing containers and volumes"
   docker compose down -v --remove-orphans
@@ -59,7 +59,6 @@ wait_for() {
 }
 
 say "Waiting for services"
-wait_for keycloak "http://localhost:8080/realms/lms"
 wait_for backend "http://localhost:8000/api/catalog/stats/"
 wait_for frontend "http://localhost:5173/" 150
 
@@ -72,10 +71,9 @@ say "Ready"
 cat <<'EOF'
   App            http://localhost:5173
   API            http://localhost:8000/api/
-  Keycloak       http://localhost:8080        (admin / admin)
   Mailpit inbox  http://localhost:8025
 
-  Librarian      admin.librarian@lms.local / librarian
-  Logs           docker compose logs -f backend worker beat
+  First librarian  docker compose exec backend python manage.py create_librarian --email you@example.org
+  Logs           docker compose logs -f backend
   Stop           docker compose down
 EOF

@@ -1,0 +1,11 @@
+{% autoescape off %}
+About your reservation request
+===
+
+Hello {{ first_name }}, we could not reserve “{{ title }}” for you this time.
+
+{% if note %}Note from the librarian: {{ note }}{% endif %}
+
+-- 
+{{ library_name }}
+{% endautoescape %}

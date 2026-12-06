@@ -16,8 +16,8 @@ pytestmark = pytest.mark.django_db(transaction=True)
 @pytest.fixture(autouse=True)
 def outbox(monkeypatch):
     sent = []
-    monkeypatch.setattr(mail.send_reservation_ready_email, "delay", lambda *a: sent.append(("ready", *a)))
-    monkeypatch.setattr(mail.send_reservation_rejected_email, "delay", lambda *a: sent.append(("rejected", *a)))
+    monkeypatch.setattr(mail, "send_reservation_ready_email", lambda *a: sent.append(("ready", *a)))
+    monkeypatch.setattr(mail, "send_reservation_rejected_email", lambda *a: sent.append(("rejected", *a)))
     return sent
 
 

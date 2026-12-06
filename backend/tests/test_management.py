@@ -90,7 +90,7 @@ def test_inventory_search_by_barcode_or_title(lib, copy):
 
 def test_me_includes_roles(lib):
     r = as_user(lib, ["librarian", "member"]).get("/api/me/")
-    assert sorted(r.data["roles"]) == ["librarian", "member"] and r.data["first_name"] == ""
+    assert r.data["roles"] == ["librarian"] and r.data["first_name"] == ""
 
 
 def test_waiver_needs_reason_and_is_listed_for_member(lib, member):
